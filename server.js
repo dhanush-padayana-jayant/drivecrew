@@ -782,7 +782,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("Content-Security-Policy",
     "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; " +
     "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.mzstatic.com https://unpkg.com; media-src 'self' blob:; " +
-    "connect-src 'self' ws: wss: https://nominatim.openstreetmap.org https://photon.komoot.io https://itunes.apple.com https://accounts.spotify.com https://api.spotify.com https://router.project-osrm.org; " +
+    "connect-src 'self' ws: wss: https://nominatim.openstreetmap.org https://photon.komoot.io https://itunes.apple.com https://accounts.spotify.com https://api.spotify.com https://router.project-osrm.org https://overpass-api.de https://overpass.kumi.systems; " +
     "manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
   if (p.startsWith("/api/")) {
     res.setHeader("Cache-Control", "no-store");

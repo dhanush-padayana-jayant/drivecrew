@@ -7,6 +7,7 @@ A live app for driving groups. Create a drive, share the code, and everyone sees
 - **Destination** search (or pick on the map); each driver sees their straight-line distance to go
 - **Route and navigation by car**: a route line with time and distance, then **Start** for follow mode with next-turn banner, off-route re-routing and optional voice directions. Everyone's live position stays on the map; tap ⤢ to zoom out to the whole group, ◎ to snap back to you
 - **Trip info**: arrival time, distance and time left. Optionally enter your car's mileage (km per litre) in the destination box and the trip bar adds a **rough fuel estimate** (distance divided by your number, nothing more) and a ☕ reminder to plan a break when more than 2 hours are left
+- **Speed camera alerts** (on by default, switch in the drive screen): warns "Speed camera ahead · 300 m" (with the mapped limit when the map has one) when a camera is within 500 m in your direction of travel, and speaks it if voice directions are on. It is a prompt to check your speed, not a way to dodge enforcement.
 - **Now playing**: drivers post what they are listening to (typed by hand, or Spotify if `SPOTIFY_CLIENT_ID` is set)
 - **Photos and videos** shared into the drive's gallery, deleted automatically 24 hours later
 - **Group voice call** (WebRTC): everyone in the call hears each other
@@ -72,6 +73,13 @@ A Dockerfile is included for other hosts. It has not been built or run by the au
 - Everything is in memory: a server restart ends all drives. Free hosts also wipe uploaded files on restart and may sleep when idle.
 - Anyone with a drive code can see locations in that drive. Share codes only with your group.
 
+## Speed camera alerts: what they are and are not
+- Camera positions come from **OpenStreetMap** (`highway=speed_camera`), fetched from the free Overpass API. It is crowd-sourced: coverage differs a lot by region (patchy in much of India), entries can be old, and **mobile, average-speed and unmarked cameras are usually missing**. No warning does not mean no camera.
+- The app does **not** detect cameras with the phone's camera or any sensor. Computer-vision detection of real cameras on the road is not built and would not be reliable.
+- Your position, rounded to about 1 km, is sent to Overpass every few kilometres while alerts are on. Turn them off in the drive screen to stop that.
+- Some countries restrict or ban apps that warn about speed cameras (for example Germany and France). Check the law where you drive; the alert is yours to switch off.
+- Tested only with a stand-in for Overpass and a simulated position, not on a real road.
+
 ## Related apps
 Same code, different vehicle: RideCrew (motorbikes) and TrailCrew (hiking). **Use a separate Render service and a separate Supabase project for each**, so accounts and data are not shared. Internal names such as `rides` and `rider` in the API and database are unchanged from RideCrew; only the text people see says drive and driver.
 
@@ -104,4 +112,4 @@ Drivers who connect Spotify have their current track shown under their name for 
 
 ## Security, privacy and the Play Store
 - **Security and privacy**: see [SECURITY.md](SECURITY.md) (login lockout, rate limits, headers, WebSocket origin check, delete account, download my data). Pages: `/privacy`, `/terms`, `/delete-account`.
-- **Google Play**: see [android/PLAY_STORE.md](android/PLAY_STORE.md) for the step by step guide, the Bubblewrap config and the store images. New settings: `CONTACT_EMAIL`, `ANDROID_PACKAGE`, `ANDROID_SHA256`.
+- **Google Play**: see [android/PLAY_STORE.md](android/PLAY_STORE.md) for the step by step guide, the Bubblewrap config and the steps (store images still need making). New settings: `CONTACT_EMAIL`, `ANDROID_PACKAGE`, `ANDROID_SHA256`.
