@@ -306,3 +306,7 @@ input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgb
 .danger-link { color:#fca5a5; }
 .legal { text-align:center; margin:14px 0 0; }
 .legal a { color:inherit; opacity:.8; }
+
+.cam-bar { display:flex; gap:10px; align-items:center; background:#b45309; color:#fff; padding:10px 14px; font-size:16px; z-index:6; }
+.cam-bar.hidden { display:none; }
+.cam-bar span { font-size:22px; }

@@ -1,6 +1,6 @@
 // Minimal offline shell: network first for app files, never touches API, sockets or media.
-const CACHE = "drivecrew-shell-v1";
-const SHELL = ["/", "/index.html", "/style.css", "/app.js", "/sun.js", "/items.js"];
+const CACHE = "drivecrew-shell-v2";
+const SHELL = ["/", "/index.html", "/style.css", "/app.js", "/sun.js", "/cams.js", "/items.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
