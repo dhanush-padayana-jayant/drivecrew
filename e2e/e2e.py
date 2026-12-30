@@ -45,6 +45,10 @@ def setup(ctx):
         elif "nominatim" in u:
             r.fulfill(json=[{"display_name": "Nandi Hills, Karnataka, India", "lat": "13.37", "lon": "77.68"}],
                       headers={"Access-Control-Allow-Origin": "*"})
+        elif "overpass-api.de" in u:
+            SEEN.append(u)
+            r.fulfill(json={"elements": [{"type": "node", "id": 42, "lat": 12.9724, "lon": 77.59, "tags": {"highway": "speed_camera", "maxspeed": "60"}}, {"type": "node", "id": 43, "lat": 12.90, "lon": 77.40, "tags": {"highway": "speed_camera"}}]},
+                      headers={"Access-Control-Allow-Origin": "*"})
         elif "router.project-osrm.org" in u:
             r.fulfill(json=OSRM_MOCK, headers={"Access-Control-Allow-Origin": "*"})
         else: r.continue_()
@@ -82,6 +86,12 @@ try:
         tags = r.eval_on_selector_all(".stub-marker .tag", "els => els.map(e => e.textContent)")
         check("markers carry rider names", sorted(tags) == ["Asha", "Ravi"])
 
+        a.wait_for_function("!document.getElementById('camBar').classList.contains('hidden')", timeout=15000)
+        check("speed camera alert shows distance and the mapped limit", "Speed camera ahead" in a.inner_text("#camBar") and "limit 60" in a.inner_text("#camBar"))
+        check("the lookup sends a rounded position, not the exact one", any("overpass" in u and "12.97%2C77.59" in u for u in SEEN))
+        a.uncheck("#camToggle"); a.wait_for_function("document.getElementById('camBar').classList.contains('hidden')")
+        check("turning camera alerts off hides the warning", True)
+        a.check("#camToggle")
         a.click("#destBtn"); a.type("#destQuery", "nandi", delay=60)
         a.wait_for_selector("#destResults li.place")
         check("place suggestions appear while typing, without pressing Search", a.eval_on_selector_all("#destResults li.place", "e => e.length") == 2)
