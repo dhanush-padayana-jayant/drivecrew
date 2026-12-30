@@ -224,6 +224,7 @@
       const firstFix = !S.lastPos;
       S.lastPos = { lat: p.coords.latitude, lng: p.coords.longitude, heading: p.coords.heading, speed: p.coords.speed, acc: p.coords.accuracy };
       if (firstFix) applyMapTheme();
+      camTick();
       if (!S.sharing) return;
       sendPos(S.lastPos);
       applyOwnPos();
@@ -232,6 +233,43 @@
       showStatus(err.code === 1 ? "Location permission denied. Allow location for this site to share it." : "Cannot get your location right now.");
     }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   }
+  // ---------- speed camera alerts (OpenStreetMap data via Overpass; incomplete, see README) ----------
+  const CAM = window.DC_CAMS;
+  const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+  const camOn = () => store.get("dc_cam") !== "0";
+  S.cams = []; S.camCenter = null; S.camFetchAt = 0; S.camBusy = false; S.camAlerted = new Map(); S.camShownAt = 0;
+  async function fetchCams(pos) {
+    S.camBusy = true; S.camFetchAt = Date.now();
+    const q = CAM.query(pos.lat, pos.lng, 5000);
+    try {
+      for (const url of OVERPASS) {
+        try {
+          const r = await fetch(url + "?data=" + encodeURIComponent(q));
+          if (!r.ok) continue;
+          S.cams = CAM.parse(await r.json());
+          S.camCenter = { lat: Math.round(pos.lat * 100) / 100, lng: Math.round(pos.lng * 100) / 100 };
+          setTimeout(camTick, 0);
+          return;
+        } catch { /* try the next server */ }
+      }
+    } finally { S.camBusy = false; }
+  }
+  function camTick() {
+    const bar = $("camBar");
+    if (!camOn() || !S.lastPos || !CAM) { bar.classList.add("hidden"); return; }
+    const p = S.lastPos, now = Date.now();
+    const stale = !S.camCenter || CAM.distM(p, S.camCenter) > 3000 || now - S.camFetchAt > 30 * 60 * 1000;
+    if (stale && !S.camBusy && now - S.camFetchAt > 20000) fetchCams(p);   // at most one lookup per 20 s, also after a failure
+    const hit = CAM.nextCamera(p, S.cams, 500);
+    if (!hit) { if (now - S.camShownAt > 4000) bar.classList.add("hidden"); return; }
+    const lim = hit.cam.maxspeed ? ` · limit ${hit.cam.maxspeed}` : "";
+    $("camText").textContent = `Speed camera ahead · ${Math.max(10, Math.round(hit.dist / 10) * 10)} m${lim}`;
+    bar.classList.remove("hidden"); S.camShownAt = now;
+    const last = S.camAlerted.get(hit.cam.id);
+    if (!last || now - last > 10 * 60 * 1000) { S.camAlerted.set(hit.cam.id, now); speak("Speed camera ahead. Check your speed."); }
+  }
+  $("camToggle").checked = camOn();
+  $("camToggle").onchange = (e) => { store.set("dc_cam", e.target.checked ? "1" : "0"); camTick(); };
   function applyOwnPos() {
     const me = S.members.get(S.you);
     if (me && S.lastPos) { me.pos = { ...S.lastPos, ts: Date.now() }; updateMarker(me); renderRiders(); }

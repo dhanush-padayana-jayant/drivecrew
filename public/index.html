@@ -116,6 +116,7 @@
     <div class="nav-text"><strong id="navDist"></strong><span id="navText"></span></div>
   </div>
   <div id="map" aria-label="Live map"></div>
+  <div id="camBar" class="cam-bar hidden" role="alert" aria-live="assertive"><span id="camIcon">📷</span><strong id="camText"></strong></div>
   <div id="navBar" class="nav-bar hidden">
     <div class="nav-sum"><strong id="navEta"></strong><span id="navSub"></span></div>
     <button id="navVoice" class="icon" title="Voice directions" aria-label="Voice directions">🔇</button>
@@ -147,6 +148,8 @@
       <ul id="songResults" class="results suggest"></ul>
       <div id="spotifyRow" class="spotify-row hidden"><button id="spotifyBtn" class="spot-btn">🟢 Connect Spotify</button><span id="spotifyNote" class="hint"></span></div>
       <label class="switch"><input type="checkbox" id="shareToggle" checked> Share my live location</label>
+      <label class="switch"><input type="checkbox" id="camToggle" checked> 📷 Speed camera alerts</label>
+      <p class="hint" id="camHint" style="margin:2px 0 8px">Warns when a camera from OpenStreetMap is ahead, so you can check your speed. The map data is incomplete and misses mobile cameras. Your position, rounded to about 1 km, is sent to the Overpass map service to look cameras up.</p>
       <button id="inviteBtn" class="wide hidden">👥 Invite friends to this drive</button>
       <ul id="riderList" class="riders"></ul>
     </div>
@@ -279,6 +282,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/sun.js"></script>
+<script src="/cams.js"></script>
 <script src="/items.js"></script>
 <script src="/app.js"></script>
 </body>
